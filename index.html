@@ -264,6 +264,8 @@ main > *{flex:none}
   background:oklch(1 0 0/.34); box-shadow:inset 0 0 0 1px oklch(1 0 0/.6), 0 6px 16px -12px oklch(.25 .08 220/.45);
   transition:transform .18s var(--пружина, ease), background .18s}
 .мысль a.ссылка-карта:active{transform:scale(.98); background:oklch(1 0 0/.5)}
+.мысль video.ролик{display:block; width:100%; max-width:360px; max-height:68vh; margin-top:8px; border-radius:16px;
+  background:oklch(0.2 0.02 240/.08); object-fit:contain; animation:обложка-явь .35s ease-out both}
 .ссылка-карта .обложка{flex:none; width:64px; height:64px; border-radius:12px; overflow:hidden; display:grid; place-items:center;
   background:linear-gradient(150deg, oklch(.86 .06 215), oklch(.93 .03 200)); box-shadow:inset 0 0 0 1px oklch(1 0 0/.5)}
 .ссылка-карта .обложка img{width:100%; height:100%; object-fit:cover; display:block; animation:обложка-явь .35s ease-out both}
@@ -1244,7 +1246,7 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·04029d</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·71eca5</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
         <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div></div>
@@ -1817,7 +1819,17 @@ function карточка_ссылки(м, url){
                : свежая ? `<b class="ждёт-превью">смотрю, что там…</b>`
                : `<b>${экран(короткий_адрес(url))}</b>`;
   return `<a class="ссылка-карта${п.обложка ? '' : ' без-обложки'}" href="${экран(url)}" target="_blank" rel="noopener">` +
-         `<span class="обложка">${лицо}</span><span class="о-ссылке"><small>${экран(верх)}</small>${строка}</span></a>`;
+         `<span class="обложка">${лицо}</span><span class="о-ссылке"><small>${экран(верх)}</small>${строка}</span></a>` +
+         ролик_ссылки(м, п);
+}
+/* Сам ролик под карточкой (29.11, Женя 28.11: «я хочу ролики получать, а не только описание»). Мак держит
+   скачанный рилс у себя и отдаёт по номеру (server.py ролик_к_превью, /api/rolik). Телефону и пульту файла
+   пока нет — там поле не рисуем, карточка остаётся как была. Играет по нажатию, звук включён, в ленте. */
+function ролик_ссылки(м, п){
+  const ид = (м.ссылка || {}).video;
+  if(!НА_МАКЕ || !/^[0-9a-f]{16}$/.test(ид || '')) return '';
+  // заставка — первый кадр самого ролика (#t=0.1), а не обложка 144 px: растянутая, она мутная
+  return `<video class="ролик" src="/api/rolik?id=${ид}#t=0.1" controls playsinline preload="metadata"></video>`;
 }
 /* Мысль со ссылкой: слова — как есть, первая ссылка — карточкой под ними (как в тг), разбор — под карточкой. */
 function тело_со_ссылкой(м, открыта){
@@ -2646,7 +2658,7 @@ document.addEventListener('click', e => {
   }
   if(e.target.closest('.снимки') || e.target.closest('.звук')
      || e.target.closest('.редактор') || e.target.closest('.правка-низ')
-     || e.target.closest('a.адрес, a.ссылка-карта')) return;          // ссылка открывается, карточка не мигает
+     || e.target.closest('a.адрес, a.ссылка-карта, video.ролик')) return;   // ссылка открывается, ролик играет, карточка не мигает
   const п = e.target.closest('.полоса');
   if(п){
     const к = п.dataset.день;
