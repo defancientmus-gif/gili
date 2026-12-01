@@ -1246,7 +1246,7 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·71eca5</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·8094a0</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
         <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div></div>
@@ -1826,10 +1826,14 @@ function карточка_ссылки(м, url){
    скачанный рилс у себя и отдаёт по номеру (server.py ролик_к_превью, /api/rolik). Телефону и пульту файла
    пока нет — там поле не рисуем, карточка остаётся как была. Играет по нажатию, звук включён, в ленте. */
 function ролик_ссылки(м, п){
-  const ид = (м.ссылка || {}).video;
-  if(!НА_МАКЕ || !/^[0-9a-f]{16}$/.test(ид || '')) return '';
+  const с = м.ссылка || {}, ид = с.video;
+  if(!/^[0-9a-f]{16}$/.test(ид || '')) return '';
+  // 02.12: в пульте (телефон /m и Космос OS) ролик лежит на закрытой полке Сервера — мак довёз, витрина ставит video_s.
+  // Адрес свой, относительный: кука двери едет сама. Не вышло (полку подрезали) — плеер убирает себя, карточка как была.
+  const адрес = НА_МАКЕ ? `/api/rolik?id=${ид}` : (supabase.пульт && с.video_s ? `/z/gili-roliki/${ид}.mp4` : '');
+  if(!адрес) return '';
   // заставка — первый кадр самого ролика (#t=0.1), а не обложка 144 px: растянутая, она мутная
-  return `<video class="ролик" src="/api/rolik?id=${ид}#t=0.1" controls playsinline preload="metadata"></video>`;
+  return `<video class="ролик" src="${адрес}#t=0.1" controls playsinline preload="metadata" onerror="this.remove()"></video>`;
 }
 /* Мысль со ссылкой: слова — как есть, первая ссылка — карточкой под ними (как в тг), разбор — под карточкой. */
 function тело_со_ссылкой(м, открыта){
