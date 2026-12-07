@@ -1246,7 +1246,7 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·12323e</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·7781fb</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
         <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div></div>
@@ -3777,7 +3777,7 @@ async function отправить(){
    Женя 08.12 00:08: «смотрю в Инстаграме ролик, нажимаю скопировать… ссылки иногда не копируются
    и непонятно, дошёл ролик или нет. И я тоже должен понимать». Улика 07.12 17:45: одна ссылка
    легла дважды за секунду — он не видел, что первая дошла, а «взял ссылку» приходило через 5–10 мин.
-   Теперь буфер не нужен: команда айфона «В Гили» в меню «Поделиться» открывает лицо с #add=<ссылка>,
+   Теперь буфер не нужен: команда айфона «В Гили» в меню «Поделиться» открывает лицо с ?add=<ссылка>,
    лицо само записывает её и сразу говорит крупно, дошла она или ждёт сети в очереди телефона.
    Имя параметра латиницей, как у find. Адрес чистим до записи — перезагрузка второй мысли не даст;
    та же ссылка за 2 минуты — тоже нет (двойной тап по команде). */
@@ -3799,12 +3799,15 @@ function плашка_сверху(html, мс = 4200){
   п._т = setTimeout(() => { п.style.opacity = '0'; п.style.transform = 'translate(-50%,-8px)'; }, мс);
 }
 async function из_поделиться(){
+  // ?add= переживает вход CRM на Сервере (next= несёт путь с запросом, а хвост # теряется); #add= — запасной
+  const п = new URLSearchParams(location.search);
   const m = (location.hash || '').match(/[#&]add=([^&]*)/);
-  if(!m) return false;
-  let что = m[1];
-  try{ что = decodeURIComponent(что.replace(/\+/g, ' ')); }catch{}
+  if(!п.has('add') && !m) return false;
+  let что = п.get('add') || '';
+  if(!что && m){ что = m[1]; try{ что = decodeURIComponent(что.replace(/\+/g, ' ')); }catch{} }
   что = что.trim();
-  history.replaceState(null, '', location.pathname + location.search);
+  п.delete('add');
+  history.replaceState(null, '', location.pathname + (п.toString() ? '?' + п : '') + (m ? '' : location.hash));
   if(!что) return false;
   try{
     const было = JSON.parse(sessionStorage.getItem(ПАМЯТЬ_ПОДЕЛИЛСЯ) || 'null');
