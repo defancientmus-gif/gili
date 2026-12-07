@@ -1246,7 +1246,7 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·5c5d46</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·12323e</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
         <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div></div>
@@ -1511,6 +1511,7 @@ function открыть_ленту(){
   МЫСЛИ = из_памяти(ПАМЯТЬ_ЛЕНТЫ);
   нарисовать();
   по_ссылке();
+  из_поделиться();
 }
 
 async function поднять(){
@@ -3760,14 +3761,69 @@ async function отправить(){
     const {error} = await sb.from('gili_notes').insert(await с_ответом({author: Я.id, flow: ПОТОК, body: тело, photos: пути}, на));
     if(error) throw error;
     await загрузить();
+    фото.forEach(ф => URL.revokeObjectURL(ф.ссылка));
+    return 'дошла';
   }catch(e){
     МЫСЛИ = МЫСЛИ.filter(м => м.id !== мгновенная.id);
     const в_буквах = [];
     for(const ф of фото) в_буквах.push({буква: await вбукву(ф.файл)});
     в_очередь({когда: Date.now(), поток: ПОТОК, текст: тело, фото: в_буквах, на});
+    фото.forEach(ф => URL.revokeObjectURL(ф.ссылка));
+    return 'очередь';
   }
-  фото.forEach(ф => URL.revokeObjectURL(ф.ссылка));
 }
+
+/* ── «В Гили» из меню «Поделиться» айфона ─────────────────────────────────────
+   Женя 08.12 00:08: «смотрю в Инстаграме ролик, нажимаю скопировать… ссылки иногда не копируются
+   и непонятно, дошёл ролик или нет. И я тоже должен понимать». Улика 07.12 17:45: одна ссылка
+   легла дважды за секунду — он не видел, что первая дошла, а «взял ссылку» приходило через 5–10 мин.
+   Теперь буфер не нужен: команда айфона «В Гили» в меню «Поделиться» открывает лицо с #add=<ссылка>,
+   лицо само записывает её и сразу говорит крупно, дошла она или ждёт сети в очереди телефона.
+   Имя параметра латиницей, как у find. Адрес чистим до записи — перезагрузка второй мысли не даст;
+   та же ссылка за 2 минуты — тоже нет (двойной тап по команде). */
+const ПАМЯТЬ_ПОДЕЛИЛСЯ = 'gili-add-last';
+function плашка_сверху(html, мс = 4200){
+  let п = $('плашка-сверху');
+  if(!п){
+    п = document.createElement('div'); п.id = 'плашка-сверху';
+    п.style.cssText = 'position:fixed; left:50%; top:calc(env(safe-area-inset-top, 0px) + 14px); z-index:9999;'
+      + 'transform:translate(-50%,-8px); opacity:0; transition:opacity .28s ease, transform .28s ease;'
+      + 'max-width:min(92vw,440px); padding:14px 18px; border-radius:18px; font:600 16px/1.35 -apple-system,system-ui,sans-serif;'
+      + 'color:#13324a; background:rgba(255,255,255,.82); -webkit-backdrop-filter:blur(12px); backdrop-filter:blur(12px);'
+      + 'box-shadow:0 8px 28px rgba(19,50,74,.16); text-align:center; pointer-events:none';
+    document.body.append(п);
+  }
+  п.innerHTML = html;
+  requestAnimationFrame(() => { п.style.opacity = '1'; п.style.transform = 'translate(-50%,0)'; });
+  clearTimeout(п._т);
+  п._т = setTimeout(() => { п.style.opacity = '0'; п.style.transform = 'translate(-50%,-8px)'; }, мс);
+}
+async function из_поделиться(){
+  const m = (location.hash || '').match(/[#&]add=([^&]*)/);
+  if(!m) return false;
+  let что = m[1];
+  try{ что = decodeURIComponent(что.replace(/\+/g, ' ')); }catch{}
+  что = что.trim();
+  history.replaceState(null, '', location.pathname + location.search);
+  if(!что) return false;
+  try{
+    const было = JSON.parse(sessionStorage.getItem(ПАМЯТЬ_ПОДЕЛИЛСЯ) || 'null');
+    if(было && было.что === что && Date.now() - было.когда < 120000){
+      плашка_сверху('✓ Эта ссылка уже в Гили');
+      return true;
+    }
+  }catch{}
+  try{ sessionStorage.setItem(ПАМЯТЬ_ПОДЕЛИЛСЯ, JSON.stringify({что, когда: Date.now()})); }catch{}
+  плашка_сверху('Отправляю в Гили…', 15000);
+  поле.value = что;
+  const итог = await отправить();
+  плашка_сверху(итог === 'дошла'
+    ? '✓ Дошла в Гили<br><span style="font-weight:400;font-size:14px">разбор пришлю в телеграм через пару минут</span>'
+    : '⏳ Сразу не дошла — ссылка в очереди телефона<br><span style="font-weight:400;font-size:14px">отправлю сам, как Гили ответит; заново кидать не надо</span>',
+    итог === 'дошла' ? 4200 : 7000);
+  return true;
+}
+window.addEventListener('hashchange', () => { if(Я) из_поделиться(); });
 
 /* ── поиск ────────────────────────────────────────────────────────────────── */
 let таймер_поиска;
