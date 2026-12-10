@@ -176,6 +176,11 @@ header{padding:8px 12px 4px}
 #сад-окно.открыт{opacity:1}
 #сад-окно iframe{width:100%; height:100%; border:0; display:block}
 @media (prefers-reduced-motion: reduce){ #сад-окно{transition:none} }
+#ролики-окно{position:fixed; inset:0; z-index:60; background:oklch(.95 .02 225); opacity:0; transform:translateY(12px);
+  transition:opacity .26s cubic-bezier(.22,1,.36,1), transform .26s cubic-bezier(.22,1,.36,1)}
+#ролики-окно.открыт{opacity:1; transform:none}
+#ролики-окно iframe{width:100%; height:100%; border:0; display:block}
+@media (prefers-reduced-motion: reduce){ #ролики-окно{transition:none; transform:none} }
 .вид.всё{color:var(--accent); font-weight:600}
 .вид b{font-weight:700}
 .мысль.готовая{opacity:.62}
@@ -1250,7 +1255,7 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·5a5b9a</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·224ad2</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
         <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div>
@@ -1368,7 +1373,21 @@ const НА_МАКЕ = !!supabase.мак;   // окно мака подклады
    Мак — своя копия на :5055/roliki/ (играет с диска), пульт и телефон — закрытая полка Сервера за той же дверью. */
 { const а = document.getElementById('мои-ролики');
   if(а && НА_МАКЕ){ а.href = '/roliki/'; а.removeAttribute('target'); }
-  else if(а && supabase.пульт) а.href = '/z/gili-moi-roliki/'; }
+  else if(а && supabase.пульт) а.href = '/z/gili-moi-roliki/';
+  /* 11.12 буст: полка открывается листом поверх ленты, а не уводит со страницы — в Космос OS ссылка target=_top
+     подменяла весь стол на полку, и назад к столу было не вернуться. «‹ Гили» на полке закрывает лист. */
+  if(а && (НА_МАКЕ || supabase.пульт)) а.addEventListener('click', e => {
+    e.preventDefault();
+    if(document.getElementById('ролики-окно')) return;
+    const о = document.createElement('div');
+    о.id = 'ролики-окно'; о.setAttribute('role', 'dialog'); о.setAttribute('aria-label', 'Мои ролики');
+    о.innerHTML = `<iframe src="${а.getAttribute('href')}" title="Мои ролики" allow="autoplay; fullscreen"></iframe>`;
+    document.body.append(о);
+    requestAnimationFrame(() => о.classList.add('открыт'));
+  });
+  const закрыть = () => { const о = document.getElementById('ролики-окно'); if(о){ о.remove(); а && а.focus(); } };
+  addEventListener('message', e => { if(e.origin === location.origin && e.data === 'ролики:закрыть') закрыть(); });
+  document.addEventListener('keydown', e => { if(e.key === 'Escape') закрыть(); }); }
 
 /* Порядок потоков — Женин (10.08): дом и семья первыми, работа и код дальше.
    Он же объяснил, зачем их вообще держать: «так легче самому искать что куда
