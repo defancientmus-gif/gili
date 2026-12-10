@@ -1246,10 +1246,11 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·7781fb</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·41b14f</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
-        <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div></div>
+        <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div>
+          <a role="menuitem" id="мои-ролики" href="https://kosmos.92.63.179.72.sslip.io/z/gili-moi-roliki/" target="_top">Мои ролики<span>выпуски недели, гайды, ролики ссылок</span></a></div>
       </div>
     </div>
   </header>
@@ -1359,6 +1360,11 @@ function с_пределом(адрес, опц = {}){
 const sb = supabase.createClient(URL_БАЗЫ, КЛЮЧ, {auth:{persistSession:true, autoRefreshToken:true, detectSessionInUrl:true},
                                                  global:{fetch: с_пределом}});
 const НА_МАКЕ = !!supabase.мак;   // окно мака подкладывает свою прослойку вместо базы
+/* МОИ РОЛИКИ (10.12, Женя 07.12 «где мои выпуски, гайды, видео обзоры… ничего нет»): одна полка, собирает окно/мои-ролики.py.
+   Мак — своя копия на :5055/roliki/ (играет с диска), пульт и телефон — закрытая полка Сервера за той же дверью. */
+{ const а = document.getElementById('мои-ролики');
+  if(а && НА_МАКЕ){ а.href = '/roliki/'; а.removeAttribute('target'); }
+  else if(а && supabase.пульт) а.href = '/z/gili-moi-roliki/'; }
 
 /* Порядок потоков — Женин (10.08): дом и семья первыми, работа и код дальше.
    Он же объяснил, зачем их вообще держать: «так легче самому искать что куда
