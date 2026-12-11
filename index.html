@@ -1255,11 +1255,11 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·224ad2</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v71·60e6c7</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
         <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div>
-          <a role="menuitem" id="мои-ролики" href="https://kosmos.92.63.179.72.sslip.io/z/gili-moi-roliki/" target="_top">Мои ролики<span>выпуски недели, гайды, ролики ссылок</span></a></div>
+          <a role="menuitem" id="мои-ролики" href="https://kosmos.92.63.179.72.sslip.io/z/gili-moi-roliki/" target="_top">Медиатека<span>рилсы ссылок, гайды и выпуски папками</span></a></div>
       </div>
     </div>
   </header>
@@ -1380,8 +1380,8 @@ const НА_МАКЕ = !!supabase.мак;   // окно мака подклады
     e.preventDefault();
     if(document.getElementById('ролики-окно')) return;
     const о = document.createElement('div');
-    о.id = 'ролики-окно'; о.setAttribute('role', 'dialog'); о.setAttribute('aria-label', 'Мои ролики');
-    о.innerHTML = `<iframe src="${а.getAttribute('href')}" title="Мои ролики" allow="autoplay; fullscreen"></iframe>`;
+    о.id = 'ролики-окно'; о.setAttribute('role', 'dialog'); о.setAttribute('aria-label', 'Медиатека');
+    о.innerHTML = `<iframe src="${а.getAttribute('href')}" title="Медиатека" allow="autoplay; fullscreen"></iframe>`;
     document.body.append(о);
     requestAnimationFrame(() => о.classList.add('открыт'));
   });
