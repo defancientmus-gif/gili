@@ -1244,6 +1244,47 @@ html.in-pult main{
 </div>
 
 <div id="приложение" hidden>
+<!-- ДОМ-ШАР «Г · Только шар» (Женя 14.12 кнопкой, потом «Давай попробуем. Если сможем свайп сделать быстрым и удобным,
+     не лагающим»). Только телефон (≤720): небо и его жемчужина 3а, тап — голос тем же микрофоном, светлячки — дела, что
+     ждут его (квесты города), лента — свайпом вверх. Едет только transform, за пальцем, без размытия в движении. -->
+<style>
+#шар-дом{display:none}
+@media (max-width:720px){
+  #шар-дом{display:flex;position:fixed;inset:0;z-index:60;flex-direction:column;touch-action:none;user-select:none;-webkit-user-select:none;
+    background:radial-gradient(120% 70% at 50% 0%,#EAF3FB 0%,#D4E6F5 55%,#C6DDF1 100%);will-change:transform;
+    padding:calc(env(safe-area-inset-top) + 12px) 0 calc(env(safe-area-inset-bottom) + 16px)}
+  #шар-дом[hidden]{display:none}
+  html.in-pult #шар-дом{background:transparent}
+}
+.шд-верх{display:flex;align-items:baseline;gap:8px;padding:8px 20px}
+.шд-верх b{font-size:28px;font-weight:600;color:#1F2442}
+.шд-верх span{margin-left:auto;font-size:13px;color:rgba(31,36,66,.72);font-variant-numeric:tabular-nums}
+.шд-поле{position:relative;flex:1}
+.шд-шар{position:absolute;left:50%;top:40%;width:150px;height:150px;margin:-75px 0 0 -75px;border:0;padding:0;border-radius:50%;
+  background:url(gili-orb.png) center/cover;box-shadow:0 14px 40px rgba(47,111,168,.22);cursor:pointer;touch-action:manipulation;
+  transition:transform .26s cubic-bezier(.22,1,.36,1);-webkit-tap-highlight-color:transparent}
+.шд-шар:active{transform:scale(.95)}
+.шд-шар.слушает{animation:шд-дых 1.6s cubic-bezier(.22,1,.36,1) infinite;box-shadow:0 14px 40px rgba(47,111,168,.22),0 0 0 10px rgba(156,195,230,.35)}
+@keyframes шд-дых{50%{transform:scale(1.05)}}
+.шд-подпись{position:absolute;left:24px;right:24px;top:calc(40% + 92px);text-align:center;font-size:15px;color:rgba(31,36,66,.72);
+  font-variant-numeric:tabular-nums;text-wrap:balance}
+.шд-светлячок{position:absolute;width:44px;height:44px;margin:-22px 0 0 -22px;border:0;padding:0;background:none;cursor:pointer;touch-action:manipulation}
+.шд-светлячок::after{content:"";position:absolute;left:17px;top:17px;width:10px;height:10px;border-radius:50%;
+  background:radial-gradient(circle,#fff 0%,#FFE7B8 45%,rgba(255,212,154,0) 75%);box-shadow:0 0 12px 4px rgba(255,212,154,.55);
+  animation:шд-плыть 6s ease-in-out infinite alternate}
+@keyframes шд-плыть{to{transform:translate(6px,-8px)}}
+.шд-ручка{border:0;background:none;font:inherit;font-size:13px;color:rgba(31,36,66,.72);padding:12px 0 4px;min-height:44px;cursor:pointer}
+.шд-ручка i{display:block;width:36px;height:5px;border-radius:3px;background:rgba(31,36,66,.22);margin:0 auto 8px}
+@media (prefers-reduced-motion:reduce){.шд-шар.слушает,.шд-светлячок::after{animation:none}}
+</style>
+<section id="шар-дом" aria-label="Гили — скажи голосом" hidden>
+  <div class="шд-верх"><b>Гили</b><span id="шд-ждут"></span></div>
+  <div class="шд-поле" id="шд-поле">
+    <button class="шд-шар" id="шд-шар" aria-label="Сказать голосом"></button>
+    <div class="шд-подпись" id="шд-подпись">Тапни и говори</div>
+  </div>
+  <button class="шд-ручка" id="шд-ручка"><i></i>Лента — потяни вверх</button>
+</section>
   <header>
     <div class="мобильный-бренд">
       <div class="мобильный-знак" aria-hidden="true">
@@ -1255,7 +1296,7 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v72·241078</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v73·ff3cb0</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
         <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div>
@@ -4177,6 +4218,67 @@ if('serviceWorker' in navigator){
   });
   document.addEventListener('visibilitychange', () => { if(document.hidden && ждёт_версия) перечитать(); });
 }
+</script>
+<script>
+/* ДОМ-ШАР — поведение. Шар не пишет сам: жмёт тот же #микрофон, что и строка внизу (запись, сейф, очередь — те же).
+   Свайп: слой едет за пальцем только translate3d, отпустил — пружина 260 мс; порог — четверть экрана или быстрый взмах. */
+(function(){
+  const д = document.getElementById('шар-дом'); if(!д) return;
+  const узко = matchMedia('(max-width:720px)');
+  const мик = document.getElementById('микрофон'), шар = document.getElementById('шд-шар'), подп = document.getElementById('шд-подпись');
+  const ход = 'transform .26s cubic-bezier(.22,1,.36,1)';
+  function показать(){ if(!узко.matches) return; д.hidden = false; д.style.transition = 'none'; д.style.transform = 'translate3d(0,-100%,0)';
+    requestAnimationFrame(() => requestAnimationFrame(() => { д.style.transition = ход; д.style.transform = ''; })); }
+  function убрать(){ д.style.transition = ход; д.style.transform = 'translate3d(0,-100%,0)';
+    setTimeout(() => { д.hidden = true; д.style.transform = ''; }, 270); }
+  if(узко.matches && !/[?&]add=/.test(location.search)) д.hidden = false;
+  шар.onclick = () => { if(мик && !мик.hidden) мик.click(); };
+  document.getElementById('шд-ручка').onclick = убрать;
+  const знак = document.querySelector('.мобильный-знак');
+  if(знак){ знак.style.cursor = 'pointer'; знак.addEventListener('click', показать); }
+  // состояние шара — зеркало микрофона; подпись — его же строка состояния
+  let часы = null, нач = 0;
+  const сост = document.getElementById('состояние');
+  function обновить(){
+    const пишет = мик && мик.classList.contains('пишет');
+    шар.classList.toggle('слушает', пишет);
+    if(пишет){ if(!часы){ нач = Date.now(); часы = setInterval(обновить, 500); }
+      const с = Math.floor((Date.now() - нач) / 1000); подп.textContent = `Слушаю · ${Math.floor(с/60)}:${String(с%60).padStart(2,'0')} · тапни, и уйдёт`; return; }
+    if(часы){ clearInterval(часы); часы = null; }
+    const т = сост && сост.textContent.trim();
+    подп.textContent = т || 'Тапни и говори';
+  }
+  if(мик) new MutationObserver(обновить).observe(мик, {attributes:true, attributeFilter:['class']});
+  if(сост) new MutationObserver(обновить).observe(сост, {childList:true, characterData:true, subtree:true});
+  if(мик && мик.hidden) подп.textContent = 'Голос тут не работает — открой в Safari';
+  // светлячки — дела, что ждут тебя: число берём у кнопки «Ждёт тебя», тап открывает тот же город
+  const сад = document.getElementById('сад-кнопка'), поле = document.getElementById('шд-поле'), ждут = document.getElementById('шд-ждут');
+  const МЕСТА = [[18,22],[80,16],[74,62],[22,66],[50,10],[88,40],[12,44]];
+  function светлячки(){
+    const n = сад && !сад.hidden ? (parseInt((сад.textContent.match(/\d+/) || [0])[0], 10) || 0) : 0;
+    поле.querySelectorAll('.шд-светлячок').forEach(x => x.remove());
+    ждут.textContent = n ? `${n} ${new Intl.PluralRules('ru').select(n) === 'one' ? 'ждёт' : 'ждут'} тебя` : '';
+    МЕСТА.slice(0, Math.min(n, 7)).forEach(([x, y], i) => {
+      const б = document.createElement('button'); б.className = 'шд-светлячок'; б.setAttribute('aria-label', 'дело ждёт тебя');
+      б.style.left = x + '%'; б.style.top = y + '%'; б.style.setProperty('animation-delay', (-i * 1.3) + 's');
+      б.onclick = () => { убрать(); setTimeout(() => сад.click(), 280); };
+      поле.appendChild(б); });
+  }
+  if(сад){ new MutationObserver(светлячки).observe(сад, {attributes:true, childList:true, characterData:true, subtree:true}); светлячки(); }
+  // свайп вверх
+  let y0 = null, t0 = 0, dy = 0, ид = null;
+  д.addEventListener('pointerdown', e => { if(e.target.closest('.шд-шар,.шд-светлячок')) return;
+    y0 = e.clientY; t0 = performance.now(); dy = 0; ид = e.pointerId; д.style.transition = 'none'; });
+  д.addEventListener('pointermove', e => { if(y0 === null || e.pointerId !== ид) return;
+    dy = Math.min(0, e.clientY - y0); if(dy < -6 && !д.hasPointerCapture(ид)) try{ д.setPointerCapture(ид); }catch(_){}
+    д.style.transform = `translate3d(0,${dy}px,0)`; });
+  function отпустил(e){ if(y0 === null || (e && e.pointerId !== ид)) return;
+    const скорость = dy / Math.max(1, performance.now() - t0); y0 = null;
+    if(-dy > innerHeight * .25 || (скорость < -.45 && dy < -30)) убрать();
+    else { д.style.transition = ход; д.style.transform = ''; } }
+  д.addEventListener('pointerup', отпустил); д.addEventListener('pointercancel', отпустил);
+  узко.addEventListener('change', () => { if(!узко.matches) д.hidden = true; });
+})();
 </script>
 </body>
 </html>
