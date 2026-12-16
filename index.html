@@ -276,9 +276,9 @@ main > *{flex:none}
   background:oklch(0.2 0.02 240/.08); object-fit:cover; animation:обложка-явь .35s ease-out both}
 .мысль video.ролик.лёжа{width:min(100%, 420px); aspect-ratio:16/9}
 .ссылка-карта .обложка{flex:none; width:64px; height:64px; border-radius:12px; overflow:hidden; display:grid; place-items:center;
-  background:linear-gradient(150deg, oklch(.86 .06 215), oklch(.93 .03 200)); box-shadow:inset 0 0 0 1px oklch(1 0 0/.5)}
+  background:linear-gradient(150deg, #9CC3E6, #B4D3EE); box-shadow:inset 0 0 0 1px oklch(1 0 0/.5)} /* 16.12 Дизайнер: была бирюза (оттенок 200–215), стало небо канона — цвет главной кнопки */
 .ссылка-карта .обложка img{width:100%; height:100%; object-fit:cover; display:block; animation:обложка-явь .35s ease-out both}
-.ссылка-карта .обложка i{font:700 15px/1 var(--sys); font-style:normal; color:oklch(1 0 0/.95); letter-spacing:.02em}
+.ссылка-карта .обложка i{font:700 15px/1 var(--sys); font-style:normal; color:#072831; letter-spacing:.02em}
 @keyframes обложка-явь{from{opacity:0}to{opacity:1}}
 .ссылка-карта .о-ссылке{min-width:0; display:flex; flex-direction:column; gap:3px}
 .ссылка-карта small{font:500 12px/1.25 var(--sys); color:var(--fg-l); white-space:nowrap; overflow:hidden; text-overflow:ellipsis}
@@ -1296,7 +1296,7 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v73·6fc9f3</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v73·c9bcc3</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
         <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div>
