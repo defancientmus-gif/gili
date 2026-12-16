@@ -1296,7 +1296,7 @@ html.in-pult main{
         </svg>
       </div>
       <div class="мобильный-имя"><strong>Гили</strong><span>поймаю мысль и передам дальше</span></div>
-      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v73·c9bcc3</b></div>
+      <div class="живая-связь" id="связь"><i></i><span>на связи</span><b class="верс" id="верс">v74·c1a5b7</b></div>
       <div class="ещё" id="ещё">
         <button type="button" aria-label="ещё" aria-haspopup="menu" aria-expanded="false">⋯</button>
         <div class="меню" role="menu" hidden><div class="сводка" id="сводка"></div>
@@ -4282,6 +4282,122 @@ if('serviceWorker' in navigator){
     else { д.style.transition = ход; д.style.transform = ''; } }
   д.addEventListener('pointerup', отпустил); д.addEventListener('pointercancel', отпустил);
   узко.addEventListener('change', () => { if(!узко.matches) д.hidden = true; });
+})();
+</script>
+<!-- НАПОМИНАНИЯ ПУШЕМ ГИЛИ (Женя 16.12 17:38: «они такими же пушами лучше бы в Гили приходили. Всё в ГИЛИ ! ДЕЛАЕМ ГИЛИ
+     НАШИМ И БЛОКНОТОМ И ГОЛОСОВЫМ И уведомляшками»). Своей очереди у Гили нет: дела и сроки — одна очередь CRM, пуш шлёт
+     Сервер Космоса той же подписью, что слал мобильной CRM (crm/webpush.py), подписка помечена app='gili'. Здесь только
+     три вещи: значок Гили на экране «Домой» подписывается по нажатию (так требует Safari), касание пуша открывает само
+     дело, «Сделал» гасит его в CRM — а оттуда оно гаснет на «Важном» и в тг. Работает только в Гили с Сервера (/gili/):
+     на Pages и на маке этого блока будто нет. -->
+<style>
+#push-on{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 10px);transform:translateX(-50%);z-index:60;
+  font:600 15px -apple-system,system-ui,sans-serif;color:#072831;background:#9CC3E6;border:0;border-radius:14px;
+  padding:10px 18px;min-height:44px;box-shadow:0 6px 20px rgba(31,36,66,.12);touch-action:manipulation;
+  -webkit-tap-highlight-color:transparent;white-space:nowrap;max-width:calc(100vw - 32px);overflow:hidden;text-overflow:ellipsis}
+#push-on:active{scale:.97}
+#push-on[hidden],#push-delo[hidden]{display:none}
+#push-delo{position:fixed;left:16px;right:16px;top:calc(env(safe-area-inset-top) + 12px);z-index:61;max-width:440px;margin:0 auto;
+  background:rgba(255,255,255,.88);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px);border-radius:28px;
+  box-shadow:inset 0 1.5px 1px -.5px #fff,0 12px 36px rgba(31,36,66,.14);padding:8px 20px 16px;color:#1F2442;
+  font:400 15px -apple-system,system-ui,sans-serif;transition:opacity .26s cubic-bezier(.22,1,.36,1),transform .26s cubic-bezier(.22,1,.36,1)}
+#push-delo.hide{opacity:0;transform:translateY(-12px) scale(.97)}
+#push-delo .h{display:flex;align-items:center;min-height:44px;font-size:13px;color:rgba(31,36,66,.72)}
+#push-delo .h button{margin-left:auto;width:44px;height:44px;border:0;background:none;font-size:20px;color:rgba(31,36,66,.42)}
+#push-delo .d{padding:8px 0 12px;border-top:1px solid rgba(31,36,66,.06)}
+#push-delo .d:first-of-type{border-top:0}
+#push-delo .t{white-space:pre-wrap;overflow-wrap:anywhere}
+#push-delo .k{font-size:13px;color:rgba(31,36,66,.72);margin-top:4px;font-variant-numeric:tabular-nums}
+#push-delo .s{margin-top:12px;min-height:44px;padding:0 18px;border:0;border-radius:12px;background:#9CC3E6;color:#072831;
+  font:600 15px -apple-system,system-ui,sans-serif;touch-action:manipulation}
+#push-delo .s:active{scale:.97}
+@media (prefers-reduced-motion:reduce){#push-delo{transition:none}}
+</style>
+<button id="push-on" type="button" hidden>Включить напоминания</button>
+<section id="push-delo" hidden aria-live="polite"></section>
+<script>
+(function(){
+  if(!location.pathname.startsWith('/gili/')) return;
+  const сам = matchMedia('(display-mode: standalone)').matches || navigator.standalone === true;
+  const кнопка = document.getElementById('push-on'), лист = document.getElementById('push-delo');
+  // служка одна на весь адрес Космоса (/sw.js): она принимает пуш и по касанию открывает Гили
+  if('serviceWorker' in navigator) navigator.serviceWorker.register('/sw.js').catch(()=>{});
+  const ключ = s => { s = s.replace(/-/g,'+').replace(/_/g,'/'); s += '='.repeat((4 - s.length % 4) % 4);
+    return Uint8Array.from(atob(s), c => c.charCodeAt(0)); };
+  const json = (url, о) => fetch(url, Object.assign({credentials:'same-origin', cache:'no-store',
+    headers:{Accept:'application/json','Content-Type':'application/json'}}, о || {}));
+
+  async function надо_ли(){
+    // на айфоне пуш бывает только у значка на экране «Домой» — во вкладке Safari кнопку не показываем вовсе
+    if(!сам || !('Notification' in window) || !('PushManager' in window) || !('serviceWorker' in navigator)) return;
+    if(Notification.permission === 'denied') return;
+    let есть = null;
+    if(Notification.permission === 'granted'){
+      try{ есть = await (await navigator.serviceWorker.ready).pushManager.getSubscription(); }catch(e){}
+    }
+    кнопка.hidden = !!есть;
+  }
+  кнопка.onclick = async () => {
+    кнопка.disabled = true; кнопка.textContent = 'Включаю…';
+    try{
+      if(await Notification.requestPermission() !== 'granted') throw new Error('Уведомления не разрешены');
+      const k = await (await json('/api/pult/push')).json();
+      const reg = await navigator.serviceWorker.ready;
+      const s = await reg.pushManager.getSubscription() ||
+                await reg.pushManager.subscribe({userVisibleOnly:true, applicationServerKey:ключ(k.key)});
+      const j = s.toJSON();
+      const r = await json('/api/pult/push', {method:'POST', body:JSON.stringify({endpoint:j.endpoint, keys:j.keys, app:'gili'})});
+      const d = await r.json().catch(() => ({}));
+      if(!r.ok) throw new Error(d.comment || ('Сервер ответил ' + r.status));
+      кнопка.textContent = 'Готово, напоминания придут сюда';
+      setTimeout(() => { кнопка.hidden = true; }, 2500);
+    }catch(e){
+      кнопка.textContent = String(e && e.message || e).slice(0, 60);
+      setTimeout(() => { кнопка.textContent = 'Включить напоминания'; кнопка.disabled = false; }, 4000);
+    }
+  };
+
+  const экран = t => String(t || '').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+  const когда = v => { const m = String(v || '').match(/^(\d{4})-(\d\d)-(\d\d)[ T](\d\d):(\d\d)/); if(!m) return '';
+    const д = new Date(+m[1], m[2]-1, +m[3]), сег = new Date(); сег.setHours(0,0,0,0);
+    const дни = Math.round((д - сег) / 864e5);
+    return (дни === 0 ? 'сегодня' : дни === -1 ? 'вчера' : дни === 1 ? 'завтра'
+      : new Intl.DateTimeFormat('ru-RU', {day:'numeric', month:'long'}).format(д)) + ' в ' + m[4] + ':' + m[5]; };
+  function спрятать(){ лист.classList.add('hide'); setTimeout(() => { лист.hidden = true; лист.classList.remove('hide'); }, 260); }
+
+  async function показать(rm){
+    let d;
+    try{ d = await (await json('/api/pult/reminders')).json(); }catch(e){ return; }
+    const все = d.items || [];
+    let дела = rm === 'all' ? все.filter(x => x.due) : все.filter(x => String(x.id) === String(rm));
+    if(!дела.length) дела = все.filter(x => x.due);        // это дело уже закрыто — покажем, что ещё ждёт
+    if(!дела.length) return;
+    дела = дела.slice(0, 5);
+    лист.innerHTML = '<div class="h">' + (дела.length > 1 ? 'Ждут тебя · ' + дела.length : 'Напоминание') +
+      '<button type="button" aria-label="Закрыть">✕</button></div>' +
+      дела.map(x => '<div class="d" data-id="' + x.id + '"><div class="t">' + экран(x.text) + '</div>' +
+        (когда(x.remind_at) ? '<div class="k">' + когда(x.remind_at) + '</div>' : '') +
+        '<button type="button" class="s">' + (x.promise ? 'Приехало' : 'Сделал') + '</button></div>').join('');
+    лист.querySelector('.h button').onclick = спрятать;
+    лист.querySelectorAll('.s').forEach(b => b.onclick = () => сделал(b));
+    лист.hidden = false;
+  }
+  async function сделал(b){
+    const ряд = b.closest('.d'), было = b.textContent;
+    b.disabled = true; b.textContent = 'Гашу…';
+    let ok = false;
+    try{ ok = (await json('/api/notes/' + ряд.dataset.id, {method:'PATCH', body:JSON.stringify({done:true})})).ok; }catch(e){}
+    if(!ok){ b.disabled = false; b.textContent = 'Не дошло, ещё раз'; setTimeout(() => { b.textContent = было; }, 3000); return; }
+    ряд.remove();
+    if(!лист.querySelector('.d')) спрятать();
+  }
+
+  const rm = new URLSearchParams(location.search).get('rm');
+  if(rm){ показать(rm); history.replaceState(null, '', location.pathname + location.hash); }
+  if('serviceWorker' in navigator)                       // Гили уже открыт — служка шлёт письмо {rm}, а не новый адрес
+    navigator.serviceWorker.addEventListener('message', e => { if(e.data && e.data.rm) показать(e.data.rm); });
+  надо_ли();
+  document.addEventListener('visibilitychange', () => { if(!document.hidden) надо_ли(); });
 })();
 </script>
 </body>
